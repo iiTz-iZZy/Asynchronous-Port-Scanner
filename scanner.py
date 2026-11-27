@@ -1,24 +1,57 @@
 import asyncio
 import socket 
 
-async def scan_port(host: str, port: int, timeout: float = 1.0) -> dict | None:
-    # Checks the port and tries to receive the banner
+async def grab_banner(reader: asyncio.StreamReader, timeout: float = 0.5) -> str:
+    """
+    Attempt to read the service baner from an open connection.
+
+    Args:
+        reader: The asyncio StreamReader associated with the open socket.
+        timeout: Maximum time in seconds to wait for banner data.
+
+    Returns:
+        A decoded, stripped string containing the banner, or an empty string if none is received.
+    """
     try:
-        conn = asyncio.open_connection(host, port)
-        reader, writer = await asyncio.wait_for(conn,timeout=timeout)
+        # Read up to 1024 bytes from the stream within the specified timeout 
+        data = await asyncio.wait_for(reader.read(1024), timeout=timeout)
+        # Decode bytes to UTF-8, ignoring invalid byte sequences, and remove trailing whitespace
+        return data.decode("utf-8", error="ignore").strip()
+    except (asyncio.TimeoutError, OSError):
+        # Some services (like HTTP) wait for a client request before sending data, causing a timeout
+        return ""
 
-        banner = ""
 
+async def scan_port(host: str, port: int, semaphore: asyncio.Semaphore, timeout: float = 1.0) -> dict | None:
+    """
+    Check if a single TCP port is open on the target host and grab its banner.
+
+    Args:
+        host: Target IP address or domain name.
+        port: TCP port number to check (1-65535).
+        semaphore: Asyncio semaphore to limit the number of concurrent connections.
+        timeout: Connection timeout in seconds.
+
+    Returns:
+        A dictionary with port details if open, or None if closed/filtered.
+    """
+    # Acquire semaphore slot to avoid exhausting OS file descriptors (ulimit)
+    async with semaphore:
         try:
-            data = await asyncio.wait_for(reader.read(1024), timeout=0.5)
-            banner = data.decode(errors="ignore").strip()
-        except asyncio.TimeoutError:
-            pass
+            # Initiate non-blocking TCP connection
+            conn = asyncio.open_connection(host, port)
+            reader, writer = await asyncio.wait_for(conn, timeout=timeout)
 
-        writer.close()
-        await writer.wait_closed()
-        return {"port": port, "status": "open", "banner": banner}
-    except (asyncio.TimeoutError, ConnectionRefusedError, OSError):
-        return None
+            # Port is open; attempt to retrieve the service banner
+            banner = await grab_banner(reader)
 
+            # Gracefully close the connection to free up system resources
+            writer.close()
+            await writer.wait_closed()
 
+            return {"port": port, "status": "open", "banner": banner}
+        except (asyncio.TimeoutError, ConnectionRefusedError, OSError):
+            # TimeoutError -> Port is likely filtered by a firewall
+            # ConnectionRefusedError -> Port is closed (RST packet received)
+            # OSError -> Network unreachable or host resolution failure
+            return None
