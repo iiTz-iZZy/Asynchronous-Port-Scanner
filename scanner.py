@@ -16,7 +16,7 @@ async def grab_banner(reader: asyncio.StreamReader, timeout: float = 0.5) -> str
         # Read up to 1024 bytes from the stream within the specified timeout 
         data = await asyncio.wait_for(reader.read(1024), timeout=timeout)
         # Decode bytes to UTF-8, ignoring invalid byte sequences, and remove trailing whitespace
-        return data.decode("utf-8", error="ignore").strip()
+        return data.decode("utf-8", errors="ignore").strip()
     except (asyncio.TimeoutError, OSError):
         # Some services (like HTTP) wait for a client request before sending data, causing a timeout
         return ""

@@ -27,7 +27,7 @@ def parse_ports(port_str: str) -> list[int]:
     # Filter out invalid port numbers outside the standard TCP range (1-65535)
     return sorted(p for p in ports if 1 <= p <= 65535)
 
-def parse args() -> argparse.Namespace:
+def parse_args() -> argparse.Namespace:
     """
     Configure and parse command-line arguments for the port scanner.
 
