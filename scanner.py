@@ -1,6 +1,30 @@
 import asyncio
 HTTP_PORTS = {80, 8080} # default HTTP ports
 
+def clean_http_banner(raw_banner: str) -> str:
+    # Check if this is real http banner
+    if not raw_banner.startswith("HTTP/"):
+        return raw_banner.strip()
+
+    # Strip the body if the server ignored HEAD and split headers into lines
+    lines = raw_banner.split("\r\n\r\n", 1)[0].split("\r\n")
+    status_line = lines[0].strip()
+
+    # Parse headers into a case-insensitive dictionary
+    headers = {}
+    for line in lines[1:]:
+        if ":" in line:
+            key, value = line.split(":", 1)
+            headers[key.strip().lower()] = value.strip()
+
+    result = [status_line]
+    if "server" in headers:
+        result.append(f"Server: {headers['server']}")
+    if "x-powered-by" in headers:
+        result.append(f"Powered-By: {headers['x-powered-by']}")
+
+    return " | ".join(result)
+
 async def grab_banner(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, host: str, port: int, timeout: float = 2.0) -> str:
     """
     Attempt to read the service banner from an open connection.
@@ -10,11 +34,11 @@ async def grab_banner(reader: asyncio.StreamReader, writer: asyncio.StreamWriter
         timeout: Maximum time in seconds to wait for banner data.
 
     Returns:
-        A decoded, stripped string containing the banner, or an empty string if none is received.
+        A decoded, stripped, clean string containing the banner, or an empty string if none is received.
     """
     # Some services (like HTTP) wait for a client request before sending data, causing a timeout
     if port in HTTP_PORTS:
-        request = f"GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: curl/8.5.0\r\nConnection: close\r\n\r\n" # Minimal http request
+        request = f"HEAD / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: curl/8.5.0\r\nConnection: close\r\n\r\n" # Minimal http request
         try:
             writer.write(request.encode())  # The function write() put our http request into the local buffer. Return None.
             await writer.drain()            # At this line script waits until OS send our request into network and clear buffer. Return None.
@@ -24,10 +48,12 @@ async def grab_banner(reader: asyncio.StreamReader, writer: asyncio.StreamWriter
 
     try:
         # Read up to 1024 bytes from the stream within the specified timeout 
-        data = await asyncio.wait_for(reader.read(1024), timeout=timeout)
+        raw_banner = await asyncio.wait_for(reader.read(1024), timeout=timeout)
 
         # Decode bytes to UTF-8, ignoring invalid byte sequences, and remove trailing whitespace
-        return data.decode("utf-8", errors="ignore").strip()
+        raw_banner = raw_banner.decode("utf-8", errors="ignore").strip()
+        
+        return clean_http_banner(raw_banner)
 
     except (asyncio.TimeoutError, OSError):
         return ""
