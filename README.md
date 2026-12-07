@@ -42,7 +42,13 @@ python3 main.py scanme.nmap.org -p 22,80,443,8000-9000 -c 500 -t 1.0 -o results.
 
 ## CLI Arguments
 
-pass
+| Argument | Short | Default | Description |
+| :--- | :--- | :--- | :--- | 
+| `host` | `None` | *(Required)* | Target IPv4 address or domain name |
+| `--port` | `-p` | `1-1024` | Ports to scan (single, comma-separated or range (-) |
+| `--timeout` | `-t` | `1.0` | Connection timeout per port in seconds |
+| `--concurrency` | `-c` | `500` | Maximum number of concurrent connections (`Semaphore` limit) |
+| `--output` | `-o` | `None` | File path to export scan result in JSON format |
 
 ## Example Output
 
