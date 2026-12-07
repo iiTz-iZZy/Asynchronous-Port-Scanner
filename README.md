@@ -54,6 +54,22 @@ pass
 [*] Report saved to results.json
 ```
 
+## ⚡ Performance Benchmark
+
+Tested with timeout `-t 1.0`:
+
+| Target | Port Range | Concurrency (`-c`) | Execution Time | Speed (approx.) |
+| :--- | :--- | :--- | :--- | :--- |
+| `127.0.0.1` | `1-1000` (1,000 ports) | `500` | `0.19s` | ~5,263 ports/s |
+| `127.0.0.1` | `1-10000` (10,000 ports) | `500` | `3.28s` | ~3,049 ports/s |
+| `127.0.0.1` | `1-10000` (10,000 ports) | `1000` | `3.54s` | ~2,825 ports/s |
+| `scanme.nmap.org` | `1-1000` (1,000 ports) | `500` | `1.44s` | ~694 ports/s |
+
+**Test Environment:**
+- **OS:** Ubuntu 24.04.5 LTS (WSL2 on Windows 10)
+- **CPU:** AMD Ryzen 7 7730U with Radeon Graphics
+- **Python:** 3.12.3
+
 ## Disclaimer
 
 This tool is developed strictly for educational purposes and authorized network diagnostics. Do not scan networks or hosts without explicit permission from the owner.
