@@ -35,7 +35,7 @@ Run a basic scan against a target host (scans ports `1-1024` by default):
 python3 main.py scanme.nmap.org
 ```
 
-Scan specific ports and ranges with custom concurrency and timeout, saving results to JSON file:
+Scan specific ports and ranges with custom concurrency and timeout, saving results to JSON or plain text file:
 ```bash
 python3 main.py scanme.nmap.org -p 22,80,443,8000-9000 -c 500 -t 1.0 -o results.json
 ```
@@ -48,7 +48,7 @@ python3 main.py scanme.nmap.org -p 22,80,443,8000-9000 -c 500 -t 1.0 -o results.
 | `--port` | `-p` | `1-1024` | Ports to scan (single, comma-separated or range (-) |
 | `--timeout` | `-t` | `1.0` | Connection timeout per port in seconds |
 | `--concurrency` | `-c` | `500` | Maximum number of concurrent connections (`Semaphore` limit) |
-| `--output` | `-o` | `None` | File path to export scan result in JSON format |
+| `--output` | `-o` | `None` | File path to export scan result in JSON or plain text format |
 
 ## Example Output
 
