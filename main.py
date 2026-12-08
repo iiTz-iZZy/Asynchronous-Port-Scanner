@@ -58,11 +58,14 @@ async def main() -> None:
         banner_info = f" | Banner: {item['banner']}" if item["banner"] else ""
         print(f"    - Port {item['port']}/tcp OPEN{banner_info}")
 
-    # Save structured report to JSON if --output flag was provided
+    # Save structured report to .json or .txt if --output flag was provided
     if args.output:
         report = {"host": args.host, "ip": target_ip, "scan_duration_sec": round(elapsed, 2), "open_ports": open_ports}
-        save_report(report, args.output)
-        print(f"[*] Report saved to {args.output}")
+        try:
+            save_report(report, args.output)
+            print(f"[*] Report saved to {args.output}")
+        except ValueError as e:
+            print(f"[!] Error: {e}")
 
 if __name__ == "__main__":
     try:

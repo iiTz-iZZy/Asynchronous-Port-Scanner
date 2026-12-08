@@ -1,5 +1,6 @@
-import argparse
-import json
+import argparse, os, json
+#import json
+
 
 def parse_ports(port_str: str) -> list[int]:
     """
@@ -39,17 +40,43 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("-p", "--ports", default="1-1024", help="Ports to scan: single, comma-separated or range (default: 1-1024)")
     parser.add_argument("-t", "--timeout", type=float, default=1.0, help="Connection timeout per port in seconds (default: 1.0)")
     parser.add_argument("-c", "--concurrency", type=int, default=500, help="Maximum number of concurrent connections (default: 500)")
-    parser.add_argument("-o", "--output", help="File path to save the scan results in JSON format")
+    parser.add_argument("-o", "--output", help="File path to save the scan results (.json or .txt format)")
     return parser.parse_args()
 
 def save_report(data: dict, filepath: str) -> None:
     """
-    Serialize scan results to a formatted JSON file.
+    Serialize scan results to a formatted JSON or plain text file based on extension.
 
     Args:
         data: Dictionary containing metadata and open port results.
-        filepath: Destination file path.
+        filepath: Destination file path (.json or .txt).
+
+    Raises:
+        ValueError: If the file extension is not supported.
     """
-    with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4, ensure_ascii=False)
+
+    # Extract the file extension and normalize it to lowercase
+    _, ext = os.path.splitext(filepath)
+    ext = ext.lower()
+
+    if ext == ".json":
+        # Write structured data as a formated JSON file
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+
+    elif ext == ".txt":
+        # Format and write scan results as human-readable plain text
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(f"Host: {data['host']}\nIP: {data['ip']}\n")
+            f.write(f"Scan duration: {data['scan_duration_sec']}s\n")
+            f.write(f"Open ports:\n")
+
+            # Iterate over discovered ports and append banners if available
+            for item in data["open_ports"]:
+                banner = f" | Banner: {item['banner']}" if item.get("banner") else ""
+                f.write(f" - Port {item['port']}/tcp OPEN{banner}\n")
+
+    else:
+        # Reject unsupported file extansions
+        raise ValueError(f"Unsupported file format: '{ext}'. Use .json or .txt")
 
