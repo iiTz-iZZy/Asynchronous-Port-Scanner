@@ -2,6 +2,15 @@ import asyncio
 HTTP_PORTS = {80, 8080} # default HTTP ports
 
 def clean_http_banner(raw_banner: str) -> str:
+    """
+    Remove unnecessary headers from the HTTP banner.
+
+    Args:
+        raw_banner: banner from grab_banner() function, that needs to be cleared of unnecessary headings.
+
+    Returns:
+        A clean string containing the banner, or same string will return if it is not HTTP banner.
+    """
     # Check if this is real http banner
     if not raw_banner.startswith("HTTP/"):
         return raw_banner.strip()
