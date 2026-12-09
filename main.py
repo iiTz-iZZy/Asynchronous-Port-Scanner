@@ -33,7 +33,9 @@ async def main() -> None:
 
     # Resolve domain name to IP address upfront to avoid repeated DNS lookups per port
     try:
+        # Translate a host name to IPv4 address format. The IPv4 address is returned as a string, such as '100.50.200.5'. If the host name is an IPv4 address itself it is returned unchanged.
         target_ip = socket.gethostbyname(args.host)
+    # A subclass of OSError, this exception is raised for address-related errors.
     except socket.gaierror:
         print(f"[!] Error: Could not resolve hostname '{args.host}'")
         return

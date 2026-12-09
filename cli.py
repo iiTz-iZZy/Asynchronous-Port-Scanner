@@ -34,12 +34,17 @@ def parse_args() -> argparse.Namespace:
     Returns:
         An argparse.Namespace object containing parsed CLI options.
     """
-    parser = argparse.ArgumentParser(description="Asynchronous TCP Port Scanner with Banner Grabbing")
+    # Create a new ArgumentParser object. 
+    parser = argparse.ArgumentParser(description="Asynchronous TCP Port Scanner with Banner Grabbing") # "description=" argument gives a brief description of what the program does and how it works.
+
+    # The ArgumentParser.add_argument() method attaches individual argument specifications to the parser. It supports positional arguments, options that accept values, and on/off flags.
     parser.add_argument("host", help="Target IPv4 address or domain name (e.g., 127.0.0.1 or scanme.nmap.org)")
     parser.add_argument("-p", "--ports", default="1-1024", help="Ports to scan: single, comma-separated or range (default: 1-1024)")
     parser.add_argument("-t", "--timeout", type=float, default=1.0, help="Connection timeout per port in seconds (default: 1.0)")
     parser.add_argument("-c", "--concurrency", type=int, default=500, help="Maximum number of concurrent connections (default: 500)")
     parser.add_argument("-o", "--output", help="File path to save the scan results (.json or .txt format)")
+
+    # The ArgumentParser.parse_args() method runs the parser and places the extracted data in a argparse.Namespace object.
     return parser.parse_args()
 
 def save_report(data: dict, filepath: str) -> None:

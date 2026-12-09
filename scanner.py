@@ -47,6 +47,7 @@ async def grab_banner(reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     """
     # Some services (like HTTP) wait for a client request before sending data, causing a timeout
     if port in HTTP_PORTS:
+        # The HEAD method asks for a response identical to a GET request, but without a response body.
         request = f"HEAD / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: curl/8.5.0\r\nConnection: close\r\n\r\n" # Minimal http request
         try:
             writer.write(request.encode())  # The function write() put our http request into the local buffer. Return None.
